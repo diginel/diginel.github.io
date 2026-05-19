@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="auto">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel</title>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/610/610021.png">
+    <link rel="canonical" href="https://diginel.github.io/" />
+    <meta name="robots" content="noindex,nofollow">
+    <meta property="og:title" content="Admin Panel" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://diginel.github.io/" />
+    <meta property="og:image" content="https://cdn-icons-png.flaticon.com/512/610/610021.png" />
+    <meta property="og:description" content="{ Search Console | Analytics | Digital Ocean } in One Panel.">
+    <meta property="og:site_name" content="Admin Panel">
+    <!-- Bootstrap 5.3 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<style>
+#sidebar {
+    width: 280px;
+    flex-shrink: 0;
+    transition: all 0.3s ease;
+    overflow: hidden;
+}
+
+#sidebar.collapsed {
+    width: 0;
+    padding: 0 !important;
+    border: none;
+}
+@media (max-width: 768px) {
+    #sidebar {
+        position: fixed;
+        top: 56px; /* sesuaikan tinggi nav */
+        left: 0;
+        width: 100%;
+        height: calc(100% - 56px);
+        z-index: 9999;
+        overflow-y: scroll;
+    }
+    #sidebar.collapsed {
+        transform: translateX(-100%);
+        width: 100%;
+    }
+    .container-fluid.collapsed {
+        visibility: hidden;
+        overflow: hidden;
+    }
+}
+
+.flex-grow-1 {
+    min-width: 0;
+}
+
+.container-fluid {
+    overflow-x: hidden;
+}
+
+nav {
+    position: fixed;
+    z-index: 10;
+}
+
+.titlepage:hover {
+    cursor: pointer;
+}
+
+.no-wrap {
+    white-space: nowrap;
+    overflow-x: auto;
+}
+
+.alert {
+    padding: 0.5rem 1rem;
+}
+
+.card {
+    transition: all 0.2s ease;
+    border-radius: 0;
+}
+.card:hover {
+    box-shadow: 0 0 0 .25rem #6f42c1;
+    transform: scale(1.01);
+}
+a{
+    text-decoration: none;
+}
+nav .active{
+    text-decoration: underline;
+}
+a:hover{
+    text-decoration: underline;
+}
+</style>
+</head>
+<body>
+<div id="app" class="d-flex min-vh-100">
+
+    <!-- KIRI (Sidebar) -->
+    <div id="sidebar" class="bg-body-tertiary border-end p-3">
+        <form action="" name="google-data-form">
+            <h5>Google</h5>
+            <div class="d-flex justify-content-between mb-2">
+                <select name="periodtime" class="form-select form-select-sm" aria-label="JSON Google" style="width: 160px !important;">
+                    <option value="1">1 Days</option>
+                    <option value="7">7 Days</option>
+                    <option value="30" selected>30 Days</option>
+                </select>
+                <button class="btn btn-sm btn-success">Submit</button>
+            </div>
+        	<textarea name="google-data" id="google-data" class="form-control no-wrap" rows="14" type="text">{"email":"1_panel@gmail.com","refresh":"1//044HYtUivCpqvCgYIARAAGAQS"}
+{"email":"2_panel@gmail.com","refresh":"1//044HYtUivCpqvCgYIARAAGAQS"}</textarea>
+        </form>
+        <hr>
+        <form action="" name="digitalocean-data-form">
+            <h5>Digital Ocean</h5>
+            <div class="d-flex justify-content-between mb-2">
+                <select name="periodtime" class="form-select form-select-sm" aria-label="JSON Digitalocean" style="width: 160px !important;">
+                    <option value="1">1 Days</option>
+                    <option value="7">7 Days</option>
+                    <option value="30" selected>30 Days</option>
+                </select>
+                <button class="btn btn-sm btn-success">Submit</button>
+            </div>
+            <textarea name="digitalocean-data" id="digitalocean-data" class="form-control no-wrap" rows="14" type="text">{"email":"1_panel@digitalocean.com", "api": "dop_v1_399999973789c82c9ed144988befefc50298b0280bba09"}
+{"email":"2_panel@digitalocean.com", "api": "dop_v1_399999973789c82c9ed144988befefc50298b0280bba09"}</textarea>
+        </form>
+        <hr>
+        <form action="" name="local-data-form">
+            <h5>Local Data</h5>
+            <div class="d-flex justify-content-between mb-2">
+                <select name="periodtime" class="form-select form-select-sm" aria-label="JSON Loaldata" style="width: 160px !important;">
+                    <option value="1">1 Days</option>
+                    <option value="7">7 Days</option>
+                    <option value="30" selected>30 Days</option>
+                </select>
+                <button class="btn btn-sm btn-success">Submit</button>
+            </div>
+            <textarea name="local-data" id="local-data" class="form-control no-wrap" rows="14" type="text">{"ip":"8.8.8.8", "domain": "google.com"}
+{"ip":"127.0.0.1", "domain": "localhost"}</textarea>
+        </form>
+    </div>
+
+    <!-- KANAN (Content) -->
+    <div class="flex-grow-1 d-flex flex-column">
+
+        <!-- Navbar -->
+        <nav class="navbar bg-body border-bottom px-3">
+            <button id="toggleSidebar" class="btn btn-outline-secondary">
+                <i class="bi bi-x"></i>
+            </button>
+            <ul class="nav justify-content-center">
+              <li class="nav-item">
+                <a class="titlepage titlepagegoogle nav-link text-body-emphasis fw-medium fs-3" aria-current="page" href="/?page=google">Google</a>
+              </li>
+              <li class="nav-item">
+                <a class="titlepage titlepagedigitalocean nav-link text-body-emphasis fw-medium fs-3" aria-current="page" href="/?page=digitalocean">Digital Ocean</a>
+            </ul>
+			<button id="mode" class="btn btn-outline-secondary">
+			    <i id="icon" class="bi bi-moon"></i>
+			</button>
+        </nav>
+
+        <!-- Main -->
+        <div class="container-fluid flex-grow-1 p-3">
+            <div class="visually-hidden" id="main-google">
+                <div class="d-flex justify-content-between mb-4">
+                    <h3>Admin Panel</h3>
+                    <div class="d-flex flex-column flex-md-row gap-2 gap-md-2">
+                        <select id="viewdata" class="form-select form-select-sm" aria-label="Views Data">
+                            <option value="date" selected>Default</option>
+                            <option value="HOUR">HOUR</option>
+                        </select>
+                        <select id="sort" class="form-select form-select-sm" aria-label="Sort Data">
+                            <option selected>None</option>
+                            <option value="click_asc">Last Click ASC</option>
+                            <option value="click_desc">Last Click DESC</option>
+                            <option value="imp_asc">Last Impression ASC</option>
+                            <option value="imp_desc">Last Impresion DESC</option>
+                            <option value="total_click_asc">Total Click ASC</option>
+                            <option value="total_click_desc">Total Click DESC</option>
+                            <option value="total_imp_asc">Total Impression ASC</option>
+                            <option value="total_imp_desc">Total Impresion DESC</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="chartSite">
+                    
+                </div>
+            </div>
+            <!-- BATAS -->
+            <div class="visually-hidden" id="main-digitalocean">
+                <div class="d-flex justify-content-between mb-4">
+                    <h3>Admin Panel</h3>
+                </div>
+                <div id="main">
+                    <div class="row align-items-stretch" id="digitalocean-accounts">
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+<script>
+if (window.innerWidth <= 768) {
+    document.querySelector('#toggleSidebar > i').setAttribute("class", "bi bi-list");
+    document.getElementById('sidebar').classList.add('collapsed');
+}
+</script>
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+<script>
+$("#toggleSidebar").click(function () {
+    $("#sidebar").toggleClass("collapsed");
+    $(".container-fluid").toggleClass("collapsed");
+
+    $("#toggleSidebar i").toggleClass("bi-list bi-x");
+});
+const html = document.documentElement;
+const icon = document.getElementById('icon');
+
+document.getElementById('mode').onclick = () => {
+    const current = html.getAttribute('data-bs-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+
+    html.setAttribute('data-bs-theme', next);
+    localStorage.setItem('theme', next);
+
+    icon.className = next === 'dark' ? 'bi bi-sun' : 'bi bi-moon';
+};
+
+// load
+const saved = localStorage.getItem('theme') || 'light';
+html.setAttribute('data-bs-theme', saved);
+icon.className = saved === 'dark' ? 'bi bi-sun' : 'bi bi-moon';
+
+$('form[name="google-data-form"]').on("submit", function(e){
+    e.preventDefault();
+
+    let data = {};
+    $(this).serializeArray().forEach(function(item){
+        data[item.name] = item.value;
+    });
+
+    setcache_localstorage('cookie_google_data', data['google-data'], (data['periodtime']*86400));
+    alert('Success');
+    return false;
+});
+$('form[name="digitalocean-data-form"]').on("submit", function(e){
+    e.preventDefault();
+
+    let data = {};
+    $(this).serializeArray().forEach(function(item){
+        data[item.name] = item.value;
+    });
+
+    setcache_localstorage('cookie_digitalocean_data', data['digitalocean-data'].trim(), (data['periodtime']*86400));
+    alert('Success');
+    return false;
+});
+$('form[name="local-data-form"]').on("submit", function(e){
+    e.preventDefault();
+
+    let data = {};
+    $(this).serializeArray().forEach(function(item){
+        data[item.name] = item.value;
+    });
+
+    setcache_localstorage('cookie_localdata_data', data['local-data'].trim(), (data['periodtime']*86400));
+    alert('Success');
+    return false;
+});
+</script>
+<script>
+function setCookie(name, value, seconds) {
+    const d = new Date();
+    d.setTime(d.getTime() + (seconds * 1000));
+    document.cookie = name + "=" + encodeURIComponent(value) + ";expires=" + d.toUTCString() + ";path=/";
+}
+
+function getCookie(name) {
+    let cname = name + "=";
+    let decodedCookie = decodeURIComponent(document.cookie);
+    let ca = decodedCookie.split(';');
+
+    for (let i = 0; i < ca.length; i++) {
+        let c = ca[i].trim();
+        if (c.indexOf(cname) === 0) {
+            return c.substring(cname.length, c.length);
+        }
+    }
+    return "";
+}
+
+function generate_token(refresh, cb){
+
+    let cachedToken = getCookie('access_token_'+refresh);
+    let cachedExp = getCookie('access_token_exp_'+refresh);
+
+    // ✅ masih valid → langsung pakai cache
+    if (cachedToken && cachedExp && Date.now() < parseInt(cachedExp)) {
+        cb({
+            access_token: cachedToken,
+            cached: true
+        });
+        return;
+    }
+
+    // ❌ expired → fetch ulang
+    $.post('https://oauth2.googleapis.com/token', {
+        client_id: '220490827007-furlh8282u42mhdkacb7gh5c71tghrhe.apps.googleusercontent.com',
+        client_secret: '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',
+        refresh_token: refresh,
+        grant_type: 'refresh_token'
+    }, function(response){
+
+        // simpan 3600 detik
+        const expiresIn = response['expires_in'] || 3000;
+
+        setCookie('access_token_'+refresh, response['access_token'], expiresIn);
+        setCookie('access_token_exp_'+refresh, Date.now() + (expiresIn * 1000), expiresIn);
+
+        cb(response);
+
+    }).fail(function(e){
+        console.log(e);
+    });
+}
+function toogleDataSeries(e){
+    if (typeof(e.dataSeries.visible) === "undefined" || e.dataSeries.visible) {
+        e.dataSeries.visible = false;
+    } else{
+        e.dataSeries.visible = true;
+    }
+    e.chart.render();
+}
+function toDataPoints(rows, type = "clicks"){
+    return rows.map(r => {
+        let date = r.keys[0].split("-"); // YYYY-MM-DD
+
+        return {
+            x: new Date(date[0], date[1] - 1, date[2]), // bulan -1
+            y: type === "ctr"
+                ? +(r.ctr * 100).toFixed(2)
+                : r[type] || 0
+        };
+    });
+}
+function getStartDate(days = 7) {
+    let d = new Date();
+    d.setDate(d.getDate() - days);
+    return d.toLocaleDateString('sv-SE');
+}
+function getIpDomain(domain) {
+    const url = new URL(domain);
+    return $.ajax({
+        url: 'https://dns.google/resolve?name='+url.host+'&type=A',
+        dataType: 'json',
+        success: function(response){
+            return response;
+        }
+    });
+}
+function getPageParams(needed) {
+    const params = new URLSearchParams(window.location.search);
+    return params.get(needed);
+}
+function setcache_localstorage(key, value, ttl = 5000) {
+    const data = {
+        value,
+        expires: Date.now() + (ttl*1000)
+    };
+    localStorage.setItem(key, JSON.stringify(data));
+}
+
+function getcache_localstorage(key) {
+    const item = JSON.parse(localStorage.getItem(key));
+    if (!item) return null;
+
+    if (Date.now() > item.expires) {
+        localStorage.removeItem(key);
+        return null;
+    }
+
+    return item.value;
+}
+</script>
+<script>
+$(document).on('mouseenter', '[data-bs-toggle="tooltip"]', function () {
+    if (!bootstrap.Tooltip.getInstance(this)) {
+        new bootstrap.Tooltip(this);
+        $(this).tooltip('show');
+    }
+});
+$(document).on('click', '.card a:not(.link-body-emphasis)', function(e) {
+    e.preventDefault();
+    return false;
+});
+$(document).ready(function(){
+    let pages = getPageParams('page');
+
+    if( getcache_localstorage("cookie_google_data") ){
+        $('textarea[name="google-data"]').html(getcache_localstorage('cookie_google_data'));
+    }
+    if( getcache_localstorage("cookie_digitalocean_data") ){
+        $('textarea[name="digitalocean-data"]').html(getcache_localstorage('cookie_digitalocean_data'));
+    }
+    if( getcache_localstorage("cookie_localdata_data") ){
+        $('textarea[name="local-data"]').html(getcache_localstorage('cookie_localdata_data'));
+        let localdata_set = getcache_localstorage('cookie_localdata_data').trim().split('\n').map(e => JSON.parse(e));
+        window.localdata_set = Object.fromEntries(localdata_set.map(e => [e.domain, e.ip]));
+    }
+
+    if( pages == 'google' || !pages || pages == null){
+        $('#main-google').removeClass("visually-hidden");
+        $('.titlepagegoogle').addClass("active");
+        $.getScript('google.js');
+    }
+    if( pages == 'digitalocean' ){
+        $('#main-digitalocean').removeClass("visually-hidden");
+        $('.titlepagedigitalocean').addClass("active");
+        $.getScript('digitalocean.js');
+    }
+});
+</script>
+</body>
+</html>
